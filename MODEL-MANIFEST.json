@@ -1,0 +1,42 @@
+[
+  {
+    "oid": "4f3b7f13d1e527596acef527f99f1d8611343abe1f5455ff4b8674e10838efeb",
+    "size": 212,
+    "name": "model_3_feature_columns.pkl"
+  },
+  {
+    "oid": "13ebbbffb11b1ed0f859e9e869a5237899fb07142a4732bb4349bea83585afc0",
+    "size": 593,
+    "name": "model_3_label_encoder.pkl"
+  },
+  {
+    "oid": "23590d5740bae8334b3355321ac1e2869e35e1eba322cd496537ddcbe27352ea",
+    "size": 857,
+    "name": "model_4_wipe_time_linreg.pkl"
+  },
+  {
+    "oid": "586ace87dfea3dbf26d6536ec037a96cfa7bb94bcaf2d5e54392b5014b842854",
+    "size": 1039,
+    "name": "model_2_scaler.pkl"
+  },
+  {
+    "oid": "7875a6f5c3ecf64ba4a450da37c73b1bbed549a786c1937e776f0c45fe9d621b",
+    "size": 3361,
+    "name": "model_3_algorithm_recommendation_dt.pkl"
+  },
+  {
+    "oid": "ae5f73886e0140a96b1d3cb4217af415d339ff8855046f5007803941aaf02748",
+    "size": 207464,
+    "name": "model_5_verification_gbc.pkl"
+  },
+  {
+    "oid": "f4f1c56760813d9d63434aaa864ca7d1c1b550024925bfde6d9ca81b68ad9cc7",
+    "size": 15292201,
+    "name": "model_2_failure_risk_rf.pkl"
+  },
+  {
+    "oid": "c2ddd4e190fa6b44c7e6f557a22fc75b08acd60e29941a6cf840d3ef7b54787b",
+    "size": 714253857,
+    "name": "model_1_health_score_rf.pkl"
+  }
+]

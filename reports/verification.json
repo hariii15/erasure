@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-02",
+  "backend": {
+    "integration_tests": 6,
+    "result": "pass",
+    "coverage": [
+      "all five individual predictions",
+      "combined device prediction",
+      "model metadata required fields",
+      "seeded fleet determinism and lane scheduling",
+      "verified capacity aggregation",
+      "device truncation",
+      "invalid input rejection",
+      "CORS preflight",
+      "device/fleet PDF exports"
+    ],
+    "dependency_check": "pip check passed"
+  },
+  "frontend": {
+    "lint": "pass",
+    "typescript": "pass",
+    "production_build": "pass",
+    "next_version": "16.5.0",
+    "npm_audit_known_vulnerabilities": 0,
+    "unit_tests": {
+      "passed": 3,
+      "coverage": "Timeline completion includes jobs ending exactly at playback endpoint"
+    }
+  },
+  "repairs": [
+    "Installed isolated model-compatible Python dependencies",
+    "Created frontend dependency lockfile and Babel helper override",
+    "Patched Next.js security advisories",
+    "Rebuilt device and fleet PDF exports with UI buttons",
+    "Counted only verified devices in sanitized capacity",
+    "Fixed Model Stack crash from missing wipe-time feature_importance",
+    "Displayed signed regression coefficients without integer rounding",
+    "Fixed final-timestamp completion counter (238/240 -> 240/240)"
+  ],
+  "browser_checked": [
+    "Live fleet dashboard loaded with 240 devices",
+    "Healthy NVMe returns Reuse",
+    "Failing SSD returns Quarantine",
+    "Device PDF downloaded through UI",
+    "Five-model catalog loads after contract fix",
+    "Fleet PDF downloaded through UI",
+    "Final playback completes with 240/240 processed and 240 done"
+  ],
+  "limitations": [
+    "Physical disk erasure and hardware verification are not implemented",
+    "Model training data is synthetic; real-world predictive validity is unverified",
+    "Original Git history and exact final historical code remain partially unrecovered",
+    "No automated mobile/responsive browser coverage"
+  ],
+  "recovery_vs_repair": "See RECOVERY.md. PDF export and other repairs are replacement code, not recovered historical bytes."
+}

@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SecureCycle AI · Application Guide</title>
+  <meta name="description" content="How the SecureCycle AI demo works: architecture, data flow, the five-model pipeline, simulation engine, and every UI component." />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #0f0f10;
+      --surface-2: #141416;
+      --surface-3: #18181b;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-soft: #d4d4d8;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #f472b6;
+      --accent-strong: #ec4899;
+      --white: #ffffff;
+      --radius: 12px;
+      --max: 1120px;
+      --mono: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    ::selection {
+      background: rgba(244, 114, 182, 0.25);
+      color: #ffffff;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #3f3f46 transparent;
+    }
+
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    /* Header ------------------------------------------------------------- */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 10, 10, 0.96);
+      border-bottom: 1px solid #1a1a1c;
+    }
+
+    .header-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      min-height: 76px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--dim);
+      font-weight: 400;
+    }
+
+    .nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav a {
+      color: var(--muted);
+      font-size: 14px;
+      transition: color 160ms ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--surface);
+      transition: border-color 160ms ease, color 160ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      color: #09090b;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 160ms ease;
+    }
+
+    .cta:hover { background: #e4e4e7; }
+    .cta span { font-size: 14px; }
+
+    /* Hero --------------------------------------------------------------- */
+
+    .hero {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 92px 24px 54px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(48px, 7vw, 76px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 700;
+    }
+
+    .lede {
+      max-width: 760px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .hero-meta span {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--dim);
+      font-size: 12px;
+      padding: 4px 9px;
+    }
+
+    /* Cards -------------------------------------------------------------- */
+
+    .guide {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px 88px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 34px 36px;
+      transition: border-color 180ms ease;
+    }
+
+    .card:hover { border-color: var(--border-strong); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      font-weight: 650;
+    }
+
+    h3 {
+      margin: 28px 0 10px;
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    h4 {
+      margin: 22px 0 8px;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--text-soft);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.72;
+    }
+
+    p:last-child { margin-bottom: 0; }
+    strong { color: #e4e4e7; font-weight: 600; }
+
+    .ghost-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: border-color 160ms ease, color 160ms ease;
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--accent);
+      color: var(--white);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .tags span {
+      border: 1px solid #333338;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 9px;
+    }
+
+    .card p + .tags { margin-top: 22px; }
+
+    /* Lists -------------------------------------------------------------- */
+
+    ul.clean {
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 7px;
+    }
+
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    ul.clean li:last-child { margin-bottom: 0; }
+
+    ol.steps {
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    ol.steps li {
+      counter-increment: step;
+      position: relative;
+      padding-left: 34px;
+      margin-bottom: 10px;
+    }
+
+    ol.steps li::before {
+      content: counter(step, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Tables ------------------------------------------------------------- */
+
+    .table-wrap {
+      min-width: 0;
+      max-width: 100%;
+      margin: 18px 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface-3);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1f1f22;
+      color: var(--text-soft);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--text); }
+
+    /* Code --------------------------------------------------------------- */
+
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #f9a8d4;
+      background: #18181b;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    pre {
+      max-width: 100%;
+      margin: 16px 0 8px;
+      padding: 16px 18px;
+      background: #0b0b0c;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow-x: auto;
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+    }
+
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      white-space: pre;
+    }
+
+    .comment { color: var(--dim); }
+    .prompt { color: var(--accent); }
+
+    /* Flow --------------------------------------------------------------- */
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 6px;
+    }
+
+    .flow span {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-size: 12px;
+      padding: 8px 11px;
+    }
+
+    .flow i {
+      color: var(--dim);
+      font-style: normal;
+      font-size: 13px;
+    }
+
+    /* Callout ------------------------------------------------------------ */
+
+    .callout {
+      margin: 18px 0 6px;
+      padding: 14px 16px;
+      border-left: 2px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .callout strong { color: var(--text-soft); }
+
+    /* Two-column mini cards --------------------------------------------- */
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 4px;
+    }
+
+    .mini {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      padding: 15px 16px;
+    }
+
+    .mini h4 { margin: 0 0 6px; }
+    .mini p { font-size: 13.5px; line-height: 1.6; margin: 0; }
+
+    /* Footer -------------------------------------------------------------- */
+
+    .site-footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 28px 24px 46px;
+      border-top: 1px solid #1f1f22;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--dim);
+      font-size: 12px;
+    }
+
+    .site-footer a:hover { color: var(--accent); }
+
+    /* Responsive ---------------------------------------------------------- */
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .header-actions { margin-left: auto; }
+      .hero { padding-top: 72px; }
+      .card { padding: 28px; }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner { min-height: 68px; padding: 0 18px; gap: 12px; }
+      .brand span { display: none; }
+      .cta { padding: 8px 12px; }
+      .hero { padding: 56px 18px 38px; }
+      .lede { font-size: 16px; }
+      .guide { padding: 0 18px 64px; gap: 14px; }
+      .card { padding: 22px; }
+      .card-top { flex-direction: column; gap: 12px; }
+      .ghost-btn { align-self: flex-start; }
+      h2 { font-size: 23px; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .site-footer { flex-direction: column; align-items: flex-start; padding: 24px 18px 40px; }
+      table { font-size: 12.5px; }
+      th, td { padding: 10px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">SecureCycle AI <span>/ guide</span></a>
+      <nav class="nav" aria-label="Guide sections">
+        <a href="#overview" class="active">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#models">Models</a>
+        <a href="#components">Components</a>
+        <a href="#run">Run</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="#run" title="Runtime commands" aria-label="Runtime commands">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"></circle>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 8.97 19.35a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.09A1.7 1.7 0 0 0 4.65 8.97a1.7 1.7 0 0 0-.34-1.88L4.25 7.03 7.08 4.2l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3h4v.09A1.7 1.7 0 0 0 15.03 4.65a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9v.03A1.7 1.7 0 0 0 20.96 10H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"></path>
+          </svg>
+        </a>
+        <a class="cta" href="./">Open app <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Documentation</div>
+      <h1>Application Guide</h1>
+      <p class="lede">
+        How SecureCycle AI works end to end — the seeded fleet generator, the five-model pipeline, lane scheduling,
+        lifecycle decisions, the certificate record, and every component rendered on screen.
+      </p>
+      <div class="hero-meta">
+        <span>Next.js 16</span>
+        <span>React 19</span>
+        <span>Tailwind CSS 4</span>
+        <span>FastAPI (optional)</span>
+        <span>scikit-learn artifacts</span>
+      </div>
+    </section>
+
+    <div class="guide">
+
+      <!-- 01 ------------------------------------------------------------ -->
+      <article class="card" id="overview">
+        <div class="card-top">
+          <div>
+            <div class="kicker">01 — System overview</div>
+            <h2>What the application does</h2>
+          </div>
+          <a class="ghost-btn" href="#architecture">See data flow <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          SecureCycle AI is a fleet-scale data-sanitization command center. It generates a reproducible fleet of
+          devices, estimates the health and failure risk of each asset, recommends a sanitization algorithm, estimates
+          wipe time and verification outcome, assigns a lifecycle decision, and schedules the work across parallel
+          sanitization lanes.
+        </p>
+        <p>
+          The dashboard then turns that run into KPI cards, a live facility playback, distribution charts, a filterable
+          fleet ledger, and a per-device certificate. A separate inspector lets you push a single device profile through
+          the same five-model stack without running a fleet.
+        </p>
+
+        <div class="mini-grid">
+          <div class="mini">
+            <h4>Default mode · bundled sample data</h4>
+            <p>The app runs with no backend. A deterministic generator in <code>lib/demo-data.ts</code> produces the catalog, models, fleet run, and predictions.</p>
+          </div>
+          <div class="mini">
+            <h4>Live mode · FastAPI + trained models</h4>
+            <p>Set <code>NEXT_PUBLIC_LIVE_API=true</code> to call the Python service and the real <code>.pkl</code> artifacts instead.</p>
+          </div>
+          <div class="mini">
+            <h4>Five outputs per asset</h4>
+            <p>Health score, failure risk, recommended algorithm, wipe time, and verification pass probability.</p>
+          </div>
+          <div class="mini">
+            <h4>Four lifecycle outcomes</h4>
+            <p>Reuse, Refurbish, Recycle, or Quarantine — decided from verification, risk, and the reuse threshold.</p>
+          </div>
+        </div>
+
+        <div class="tags">
+          <span>Next.js App Router</span>
+          <span>React client components</span>
+          <span>Custom SVG charts</span>
+          <span>Seeded simulation</span>
+          <span>NIST SP 800-88</span>
+        </div>
+      </article>
+
+      <!-- 02 ------------------------------------------------------------ -->
+      <article class="card" id="architecture">
+        <div class="card-top">
+          <div>
+            <div class="kicker">02 — Architecture &amp; data flow</div>
+            <h2>From parameters to the rendered dashboard</h2>
+          </div>
+          <a class="ghost-btn" href="#components">Jump to components <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          The frontend is a single Next.js route. <code>app/page.tsx</code> renders <code>&lt;SecureCycleDashboard /&gt;</code>,
+          which owns the tab state, simulation parameters, results, filters, and playback clock. All data access goes
+          through <code>lib/api.ts</code>; the UI never knows whether the data came from the sample generator or FastAPI.
+        </p>
+
+        <div class="flow" aria-label="Simulation data flow">
+          <span>Mission parameters</span><i>→</i>
+          <span>Generate fleet</span><i>→</i>
+          <span>Run five estimators</span><i>→</i>
+          <span>Decide lifecycle</span><i>→</i>
+          <span>Schedule lanes</span><i>→</i>
+          <span>Aggregate KPIs</span><i>→</i>
+          <span>Render dashboard</span>
+        </div>
+
+        <h3>Request path</h3>
+        <ol class="steps">
+          <li><strong>Configuration.</strong> The left panel produces a <code>SimulationRequest</code>: fleet size, seed, lanes, fleet profile, compliance profile, encryption rate, reuse threshold, risk ceiling, and record limit.</li>
+          <li><strong>Data source switch.</strong> <code>runSimulation()</code> checks <code>SAMPLE_MODE</code>. Sample mode calls <code>demoSimulation()</code>; live mode sends <code>POST /api/simulate</code> with <code>apiFetch()</code>.</li>
+          <li><strong>Simulation result.</strong> The response contains a summary, distributions, lane summaries, a timeline, per-device records, assumptions, and a run ID.</li>
+          <li><strong>Rendering.</strong> The dashboard derives KPI values, chart data, and the filtered device page from that result. A 9-second playback maps simulated minutes onto the makespan.</li>
+          <li><strong>Drill-down.</strong> Selecting a ledger row opens <code>DeviceDrawer</code> with the full prediction, schedule, raw attributes, and lifecycle reason.</li>
+        </ol>
+
+        <h3>Layer map</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Layer</th><th>Files</th><th>Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Route &amp; shell</td><td><code>app/page.tsx</code>, <code>app/layout.tsx</code>, <code>app/globals.css</code></td><td>Mount the dashboard, metadata, viewport theme, and global dark styling.</td></tr>
+              <tr><td>Dashboard</td><td><code>components/securecycle-dashboard.tsx</code></td><td>Simulation controls, KPI cards, playback, charts, ledger, drawer, model stack.</td></tr>
+              <tr><td>Inspector</td><td><code>components/device-inspector.tsx</code></td><td>Single-device form, presets, gauges, algorithm alternatives, certificate.</td></tr>
+              <tr><td>UI primitives</td><td><code>components/ui.tsx</code></td><td>Panels, badges, stat cards, segmented controls, sliders, number fields, spinner, empty state.</td></tr>
+              <tr><td>Charts</td><td><code>components/charts.tsx</code></td><td>Donut, bar list, risk bars, histogram, stacked pass/fail, lane bars, radial gauge.</td></tr>
+              <tr><td>Data access</td><td><code>lib/api.ts</code></td><td>Shared types, sample/live switch, fetch wrapper, defaults, and public data functions.</td></tr>
+              <tr><td>Sample engine</td><td><code>lib/demo-data.ts</code></td><td>Catalog, model metadata, deterministic fleet simulation, single-device prediction.</td></tr>
+              <tr><td>Formatting</td><td><code>lib/format.ts</code>, <code>lib/cn.ts</code></td><td>Numbers, percentages, durations, capacity, currency, and conditional class names.</td></tr>
+              <tr><td>Optional API</td><td><code>server/app/*</code></td><td>FastAPI routes, model loading, live simulation, catalog, Pydantic contracts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Core data contracts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Carries</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SimulationRequest</code></td><td>Device count, seed, lanes, fleet profile, compliance profile, encryption rate, reuse threshold, risk threshold, record limit.</td></tr>
+              <tr><td><code>SimulationResult</code></td><td>Run ID, config, summary, distributions, lane summaries, timeline, device records, truncation flag, assumptions, compute seconds.</td></tr>
+              <tr><td><code>DeviceRecord</code></td><td>Raw attributes plus all five predictions, retry fields, duration, lifecycle, value/weight, lane, and start/end minutes.</td></tr>
+              <tr><td><code>DevicePredictionRequest</code></td><td>One device’s attributes plus the reuse and risk thresholds.</td></tr>
+              <tr><td><code>DevicePrediction</code></td><td>Device attributes, all predictions, algorithm alternatives, decision reasons, thresholds, and model stack.</td></tr>
+              <tr><td><code>ModelStackResponse</code></td><td>Model directory, load time, model metadata/importances, and the algorithm catalog.</td></tr>
+              <tr><td><code>CatalogResponse</code></td><td>Device types, compliance levels, device envelopes, algorithms, fleet/compliance mixes, risk buckets, assumptions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Determinism:</strong> both the sample generator and the live simulator are seeded. The same seed and
+          configuration produce the same fleet and the same run ID. Changing the seed reshuffles the fleet.
+        </div>
+      </article>
+
+      <!-- 03 ------------------------------------------------------------ -->
+      <article class="card" id="models">
+        <div class="card-top">
+          <div>
+            <div class="kicker">03 — The five models</div>
+            <h2>Five estimators, one device decision</h2>
+          </div>
+          <a class="ghost-btn" href="#simulation">See the engine <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          Every asset passes through the same sequence. In live mode these are trained scikit-learn artifacts; in sample
+          mode they are deterministic formula approximations tuned to the same output ranges.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Model</th><th>Task</th><th>Inputs</th><th>Output</th><th>Endpoint (live)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>01 · Health Score</td>
+                <td>Random Forest regression</td>
+                <td>Age years, power-on hours, temperature, bad sectors, SMART errors</td>
+                <td>0–100 health score</td>
+                <td><code>/api/predict/health</code></td>
+              </tr>
+              <tr>
+                <td>02 · Failure Risk</td>
+                <td>Random Forest classification + scaler</td>
+                <td>Health score, temperature, SMART errors, bad sectors, age</td>
+                <td>Failure probability and risk bucket</td>
+                <td><code>/api/predict/failure</code></td>
+              </tr>
+              <tr>
+                <td>03 · Algorithm</td>
+                <td>Decision Tree classification</td>
+                <td>Device type, encryption, compliance level, bad sectors (one-hot)</td>
+                <td>Recommended sanitization algorithm + confidence</td>
+                <td><code>/api/predict/algorithm</code></td>
+              </tr>
+              <tr>
+                <td>04 · Wipe Time</td>
+                <td>Linear regression</td>
+                <td>Capacity GB, write speed MB/s</td>
+                <td>Estimated wipe minutes</td>
+                <td><code>/api/predict/wipe-time</code></td>
+              </tr>
+              <tr>
+                <td>05 · Verification</td>
+                <td>Gradient Boosting classification</td>
+                <td>Health score, bad sectors, SMART errors, temperature</td>
+                <td>Verification pass probability</td>
+                <td><code>/api/predict/verification</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>What each output is used for</h3>
+        <ul class="clean">
+          <li><strong>Health</strong> sets the reuse eligibility against the reuse health threshold.</li>
+          <li><strong>Failure risk</strong> sets the risk bucket and the recycle decision against the risk ceiling.</li>
+          <li><strong>Algorithm</strong> chooses the sanitization method: Crypto Erase, NIST Purge, NVMe Sanitize, ATA Secure Erase, Overwrite, Block Erase, or Overwrite + Bad Sector Remap.</li>
+          <li><strong>Wipe time</strong> becomes the lane job duration, plus handling and any retry allowance.</li>
+          <li><strong>Verification</strong> is sampled into a Pass/Fail outcome; a failure triggers one retry.</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Sample mode is honest about itself:</strong> the dashboard labels the run “SAMPLE DATA” and the models
+          “5 sample models · 7 algorithms.” The certificate copy also states that it is a demo record, not a physical audit.
+        </div>
+
+        <div class="tags">
+          <span>RandomForest</span>
+          <span>DecisionTree</span>
+          <span>LinearRegression</span>
+          <span>GradientBoosting</span>
+          <span>StandardScaler</span>
+        </div>
+      </article>
+
+      <!-- 04 ------------------------------------------------------------ -->
+      <article class="card" id="simulation">
+        <div class="card-top">
+          <div>
+            <div class="kicker">04 — Simulation engine</div>
+            <h2>How a fleet run is built</h2>
+          </div>
+          <a class="ghost-btn" href="#components">See the UI <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <h3>1 · Fleet generation</h3>
+        <p>
+          <code>demoSimulation()</code> creates a seeded random stream with <code>mulberry32(seed)</code>. Each device
+          draws a weighted device type from the selected fleet profile and a compliance level from the compliance
+          profile. Age is right-skewed, power-on hours depend on age and utilization, and temperature, bad sectors, and
+          SMART errors rise with wear. About 18% of devices are intentionally distressed so the dashboard has a realistic
+          risk tail. Capacity and write speed are drawn from the device catalog; encryption is sampled from the configured
+          encryption rate.
+        </p>
+
+        <h3>2 · Estimation</h3>
+        <p>
+          The sample engine computes health with a subtractive wear score, failure risk with a logistic function,
+          verification with a health-weighted probability, and wipe time from capacity, throughput, and an
+          algorithm-specific factor. The algorithm is a deterministic rule tree around encryption, compliance, device
+          type, and bad sectors. In live mode, the same fields are produced by the five trained artifacts.
+        </p>
+
+        <h3>3 · Verification and retry</h3>
+        <p>
+          The model’s verification probability is sampled into Pass or Fail. A failed device gets one retry: the retry
+          adds 50% of the original wipe time and an 8% pass-probability boost. A second failure is quarantined.
+        </p>
+
+        <h3>4 · Lifecycle policy</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Condition</th><th>Outcome</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Verification failed after retry</td><td>Quarantine</td><td>Isolate and escalate; no reuse.</td></tr>
+              <tr><td>Verified, failure risk above the risk ceiling</td><td>Recycle</td><td>Sanitized, but material recovery is safer.</td></tr>
+              <tr><td>Verified, health at or above the reuse threshold</td><td>Reuse</td><td>Return to service.</td></tr>
+              <tr><td>Verified, health below the reuse threshold</td><td>Refurbish</td><td>Sanitize and refurbish before remarketing.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5 · Lane scheduling</h3>
+        <p>
+          Jobs are sorted longest-first and assigned to the lane with the earliest free time — longest-processing-time
+          scheduling. Each job duration is wipe time + any retry + a fixed 2-minute intake/handling allowance. The
+          scheduler returns lane summaries, a sorted timeline, the makespan, throughput, and utilization.
+        </p>
+
+        <h3>6 · Aggregation</h3>
+        <p>
+          The run aggregates total capacity, sanitized capacity, verified and failed counts, reuse/refurbish/recycle/
+          quarantine counts, average health and risk, high-risk counts, average and total wipe time, lab hours, makespan,
+          throughput, lane utilization, recovered asset value, diverted e-waste weight, and encrypted share. It also builds
+          device-type, algorithm, risk, lifecycle, compliance, verification-by-type, health, and wipe-time distributions.
+        </p>
+
+        <div class="callout">
+          <strong>Playback:</strong> the dashboard maps the full makespan onto a 9-second requestAnimationFrame loop. It
+          counts processed devices by binary-searching sorted end times and finds each lane’s active job with a binary
+          search over that lane’s timeline.
+        </div>
+      </article>
+
+      <!-- 05 ------------------------------------------------------------ -->
+      <article class="card" id="components">
+        <div class="card-top">
+          <div>
+            <div class="kicker">05 — Dashboard components</div>
+            <h2>The Fleet Simulation tab</h2>
+          </div>
+          <a class="ghost-btn" href="#component-reference">Component table <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          <code>SecureCycleDashboard</code> is the application shell. It manages the active tab, simulation config,
+          result, loading/error state, health and catalog responses, model metadata, playback time, ledger search and
+          filters, pagination, and the selected device.
+        </p>
+
+        <h3>Mission Parameters</h3>
+        <p>
+          Sliders for fleet size and parallel lanes, segmented controls for fleet and compliance profiles, a nested panel
+          for encryption coverage, reuse threshold, and risk ceiling, plus a numeric seed field and randomize button.
+          “Launch Simulation” calls <code>execute(config)</code>. The “Run in sync” indicator compares the current config
+          against the result config while ignoring the record-limit field.
+        </p>
+
+        <h3>Pipeline panel</h3>
+        <p>
+          A static explanation of the five stages: synthetic intake, health + risk, sanitization plan, verification, and
+          lifecycle routing. It gives the user a mental model before the charts.
+        </p>
+
+        <h3>KPI cards</h3>
+        <p>
+          Six <code>StatCard</code> components: devices processed (animated during playback), data sanitized in TB,
+          verification pass rate, reuse rate, lab makespan, and recovered asset value with diverted e-waste.
+        </p>
+
+        <h3>Live Sanitization Floor</h3>
+        <p>
+          The playback header shows the simulated clock, makespan, processed count, active lanes, and percent complete. A
+          progress bar tracks the run. Lane cards show the active device, algorithm, and per-job progress, or “Standby”
+          with the number of scheduled jobs. The replay button restarts the animation.
+        </p>
+
+        <h3>Charts</h3>
+        <ul class="clean">
+          <li><strong>Fleet Composition</strong> — a donut of device classes from <code>DonutChart</code>.</li>
+          <li><strong>Sanitization Algorithms</strong> — a <code>BarList</code> of model-3 recommendations with average wipe minutes.</li>
+          <li><strong>Risk Profile</strong> — <code>RiskBars</code> for Low, Medium, High, and Critical buckets.</li>
+          <li><strong>Health Distribution</strong> — a <code>Histogram</code> of 10-point health buckets.</li>
+          <li><strong>Verification by Class</strong> — <code>StackedPassFail</code> for each device type.</li>
+          <li><strong>Lane Utilization</strong> — <code>LaneBars</code> plus average utilization.</li>
+        </ul>
+
+        <h3>Fleet Ledger</h3>
+        <p>
+          A 12-row page of device records with search, lifecycle filter, and device-class filter. Each row shows the ID,
+          capacity, compliance, class, encryption, health bar, failure probability, algorithm and grade, wipe time,
+          verification status, lane, and lifecycle badge. Clicking a row opens <code>DeviceDrawer</code>.
+        </p>
+
+        <h3>Device Drawer</h3>
+        <p>
+          A right-side panel with lifecycle, risk, and verification badges; health, failure, verification, and wipe-time
+          tiles; the sanitization plan and confidence; lane/start/end schedule; raw attributes; and a “Why this lifecycle?”
+          explanation.
+        </p>
+
+        <h3>Model Stack tab</h3>
+        <p>
+          Loaded lazily when the tab is first opened. It renders model metadata (estimator, target, features, endpoint,
+          file, estimators, depth, classes), feature-importance bars, coefficients for the linear model, and the algorithm
+          catalog with grade, standard, and description. In sample mode the metadata and feature importances are bundled
+          demo values; in live mode they come from <code>GET /api/models</code>.
+        </p>
+
+        <h3>Operational Assumptions</h3>
+        <p>
+          A footer panel listing the simulation assumptions: seeded synthetic attributes, five-model inference, retry
+          policy, reuse policy, handling allowance, and the demo nature of value/e-waste estimates.
+        </p>
+      </article>
+
+      <!-- 06 ------------------------------------------------------------ -->
+      <article class="card" id="inspector">
+        <div class="card-top">
+          <div>
+            <div class="kicker">06 — Device inspector</div>
+            <h2>Single-device analysis and the certificate</h2>
+          </div>
+          <a class="ghost-btn" href="#component-reference">See UI primitives <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          <code>DeviceInspector</code> sends one device profile through the same five estimators. It has a full form for
+          device class, compliance, capacity, write speed, age, power-on hours, temperature, bad sectors, SMART errors,
+          encryption, reuse threshold, and risk ceiling. Four presets load realistic archetypes: Healthy NVMe, Aging HDD,
+          Failing SSD, and Removable USB.
+        </p>
+
+        <h3>Result view</h3>
+        <ul class="clean">
+          <li><strong>Lifecycle banner</strong> — the decision, color, icon, explanation, health, failure risk, and the reasons returned by the estimator.</li>
+          <li><strong>Radial gauges</strong> — health, failure risk, and verification pass probability.</li>
+          <li><strong>Sanitization Algorithm</strong> — the recommended method, confidence, grade, and a <code>BarList</code> of the top alternatives.</li>
+          <li><strong>Wipe Time</strong> — the estimate, capacity/speed context, and the Intake → Analyze → Sanitize → Verify → Release stage strip.</li>
+          <li><strong>Model Stack</strong> — a compact reference to the five estimators used for the prediction.</li>
+          <li><strong>Certificate of Sanitization</strong> — the audit-style record described below.</li>
+        </ul>
+
+        <h3>How the certificate is built</h3>
+        <p>
+          When a prediction exists, a <code>useMemo</code> serializes the device, predictions, and lifecycle, then hashes
+          that string with FNV-1a to produce a stable certificate ID such as <code>SC-5D4A03A3</code>. The same profile
+          always gets the same ID; changing an input changes it.
+        </p>
+        <p>
+          The certificate records the asset class, capacity, compliance, encryption, method, method grade, verification
+          result and probability, and lifecycle. It is “Certified for reuse” or “Certified for refurbishment” when
+          verification passes; “Sanitized · material recovery” for Recycle; and “Quarantined” with an explicit
+          not-a-certification note when verification fails. The record includes the governing standard, an issue date,
+          a “SecureCycle AI” sign-off, and the certificate ID.
+        </p>
+
+        <div class="callout">
+          <strong>Demo disclosure:</strong> the certificate is generated from the sample model stack. The copy explicitly
+          says it is a demo record and not a physical audit.
+        </div>
+      </article>
+
+      <!-- 07 ------------------------------------------------------------ -->
+      <article class="card" id="component-reference">
+        <div class="card-top">
+          <div>
+            <div class="kicker">07 — Component reference</div>
+            <h2>Every reusable component and what it does</h2>
+          </div>
+          <a class="ghost-btn" href="#live-mode">Demo vs live <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <h3>Shared UI primitives · <code>components/ui.tsx</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Component</th><th>Use</th><th>Key props / behavior</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Panel</td><td>Every bordered section surface</td><td>Title, subtitle, icon, action, body class. Flat charcoal surface with a 1px border.</td></tr>
+              <tr><td>Badge</td><td>Small status labels</td><td>Tone: cyan (blue), green, amber, rose, violet, slate. Uppercase micro-label.</td></tr>
+              <tr><td>LifecycleBadge</td><td>Reuse / Refurbish / Recycle / Quarantine</td><td>Maps lifecycle to a badge tone.</td></tr>
+              <tr><td>RiskBadge</td><td>Low / Medium / High / Critical</td><td>Maps risk bucket to a badge tone.</td></tr>
+              <tr><td>StatCard</td><td>KPI tiles</td><td>Label, value, unit, subtext, icon, accent color. No glow or blur.</td></tr>
+              <tr><td>Segmented</td><td>Fleet profile and compliance switches</td><td>Grid of options with an active border and flat background.</td></tr>
+              <tr><td>SliderField</td><td>Fleet size, lanes, thresholds</td><td>Label, display value, min/max/step, hint, CSS progress variable.</td></tr>
+              <tr><td>NumberField</td><td>Seed, capacity, speed, age, hours, errors</td><td>Clamped numeric input with unit suffix.</td></tr>
+              <tr><td>Spinner</td><td>Loading states</td><td>Border spinner using the current text color.</td></tr>
+              <tr><td>EmptyState</td><td>No data or empty filters</td><td>Icon, title, description in a dashed-border surface.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Charts · <code>components/charts.tsx</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Component</th><th>Visual</th><th>Used for</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>DonutChart</td><td>SVG ring segments</td><td>Device class mix, with a center total and legend.</td></tr>
+              <tr><td>BarList</td><td>Horizontal labeled bars</td><td>Algorithm distribution, algorithm alternatives, feature importance, coefficients.</td></tr>
+              <tr><td>RiskBars</td><td>Vertical bucket bars</td><td>Risk profile counts and shares.</td></tr>
+              <tr><td>Histogram</td><td>Vertical bins</td><td>Health score distribution with hover counts.</td></tr>
+              <tr><td>StackedPassFail</td><td>Two-segment bars</td><td>Verification pass/fail by device class.</td></tr>
+              <tr><td>LaneBars</td><td>Horizontal utilization bars</td><td>Per-lane utilization and job counts.</td></tr>
+              <tr><td>RadialGauge</td><td>SVG arc</td><td>Health, failure risk, and verification probability in the inspector.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Dashboard-local components · <code>securecycle-dashboard.tsx</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Component</th><th>Use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Logo</td><td>Flat blue outline mark in the header.</td></tr>
+              <tr><td>DeviceDrawer</td><td>Right-side asset record with predictions, schedule, raw attributes, and lifecycle rationale.</td></tr>
+              <tr><td>ModelStack</td><td>Model metadata cards, feature importance, coefficients, and the algorithm catalog.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Utilities · <code>lib/format.ts</code> and <code>lib/cn.ts</code></h3>
+        <ul class="clean">
+          <li><code>formatNumber</code> / <code>formatCompact</code> — grouped and compact numerics.</li>
+          <li><code>formatCurrency</code> — recovered asset value in USD.</li>
+          <li><code>formatPercent</code> — ratio to percentage with fixed digits.</li>
+          <li><code>formatMinutes</code> — minutes to <code>m</code>, <code>h mm</code>, or <code>d h</code>.</li>
+          <li><code>formatClock</code> — simulated clock as <code>hh:mm</code>.</li>
+          <li><code>formatCapacity</code> — TB/PB capacity formatting (available for capacity displays).</li>
+          <li><code>clamp</code> — bounds helper.</li>
+          <li><code>cn</code> — joins truthy class names for conditional styling.</li>
+        </ul>
+      </article>
+
+      <!-- 08 ------------------------------------------------------------ -->
+      <article class="card" id="live-mode">
+        <div class="card-top">
+          <div>
+            <div class="kicker">08 — Demo mode vs live API</div>
+            <h2>Sample data by default, trained models on demand</h2>
+          </div>
+          <a class="ghost-btn" href="#run">Run the API <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <p>
+          <code>lib/api.ts</code> exposes one interface for both data sources. <code>SAMPLE_MODE</code> is true unless
+          <code>NEXT_PUBLIC_LIVE_API=true</code>. In sample mode, <code>getHealth()</code>, <code>getCatalog()</code>,
+          <code>getModels()</code>, <code>runSimulation()</code>, and <code>predictDevice()</code> resolve locally from
+          <code>demo-data.ts</code>. In live mode they call FastAPI at <code>NEXT_PUBLIC_API_URL</code> or
+          <code>http://localhost:8000</code>. The shared <code>apiFetch()</code> wrapper throws an
+          <code>ApiError</code> with the HTTP status, or status 0 when the service is unreachable.
+        </p>
+
+        <h3>Default parameters</h3>
+        <ul class="clean">
+          <li><strong>Fleet run:</strong> 240 devices, seed 2026, 6 lanes, balanced fleet, mixed compliance, 65% encrypted, reuse threshold 75, risk ceiling 0.55, 1,000-record response cap.</li>
+          <li><strong>Single device:</strong> NVMe SSD, 2 TB, 2,600 MB/s, 3.1 years, 14,000 power-on hours, 38°C, 0 bad sectors, 2 SMART errors, encrypted, High compliance, same thresholds.</li>
+        </ul>
+
+        <div class="mini-grid">
+          <div class="mini">
+            <h4>Sample mode</h4>
+            <p>Instant, deterministic, no memory-heavy model load. The header says “SAMPLE DATA”; the footer says “sample mode.”</p>
+          </div>
+          <div class="mini">
+            <h4>Live mode</h4>
+            <p>Real <code>.pkl</code> inference. The FastAPI process loads five artifacts, including the ~714 MB health model.</p>
+          </div>
+        </div>
+
+        <h3>FastAPI routes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Route</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>GET</td><td><code>/api/health</code></td><td>Service status, model load status, uptime.</td></tr>
+              <tr><td>GET</td><td><code>/api/models</code></td><td>Model metadata, features, importances, algorithm catalog.</td></tr>
+              <tr><td>GET</td><td><code>/api/catalog</code></td><td>Device types, algorithms, fleet and compliance presets, assumptions.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/health</code></td><td>Health score.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/failure</code></td><td>Failure probability and risk bucket.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/algorithm</code></td><td>Recommended algorithm and confidence.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/wipe-time</code></td><td>Wipe-time estimate.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/verification</code></td><td>Verification pass probability.</td></tr>
+              <tr><td>POST</td><td><code>/api/predict/device</code></td><td>All five models, alternatives, and lifecycle decision.</td></tr>
+              <tr><td>POST</td><td><code>/api/simulate</code></td><td>Full seeded fleet simulation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Server modules</h3>
+        <ul class="clean">
+          <li><code>main.py</code> — FastAPI app, CORS, startup model loading, routes.</li>
+          <li><code>model_registry.py</code> — loads the artifacts, validates feature columns, predicts fleet batches.</li>
+          <li><code>simulation.py</code> — live fleet generation, model inference, retry sampling, lifecycle, scheduling, aggregation.</li>
+          <li><code>catalog.py</code> — device catalog, algorithms, fleet/compliance profiles, risk buckets, assumptions.</li>
+          <li><code>schemas.py</code> — Pydantic request and response contracts.</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Memory note:</strong> run the live API with one worker. Model 1 is a ~714 MB Random Forest; loading it
+          in multiple workers duplicates memory. The sample mode avoids this entirely.
+        </div>
+      </article>
+
+      <!-- 09 ------------------------------------------------------------ -->
+      <article class="card" id="run">
+        <div class="card-top">
+          <div>
+            <div class="kicker">09 — Running the application</div>
+            <h2>Frontend, live API, and checks</h2>
+          </div>
+          <a class="ghost-btn" href="#top">Back to top <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <h3>Frontend only · the default demo</h3>
+        <pre><code><span class="comment"># from the repository root</span>
+cd frontend
+npm install
+npm run dev
+
+<span class="comment"># application          http://localhost:3000</span>
+<span class="comment"># this guide           http://localhost:3000/application-guide.html</span>
+<span class="comment"># production build     npm run build</span>
+<span class="comment"># typecheck            npx tsc --noEmit</span>
+<span class="comment"># lint                 npx eslint</span></code></pre>
+
+        <h3>Live model inference</h3>
+        <pre><code><span class="comment"># from the repository root</span>
+python3 -m venv .venv
+.venv/bin/pip install -r server/requirements.txt
+.venv/bin/uvicorn app.main:app --app-dir server --host 0.0.0.0 --port 8000
+
+<span class="comment"># then create frontend/.env.local</span>
+NEXT_PUBLIC_LIVE_API=true
+NEXT_PUBLIC_API_URL=http://localhost:8000</code></pre>
+
+        <p>
+          Restart <code>next dev</code> after changing the environment. In live mode, the header shows
+          “MODEL STACK ONLINE” when <code>/api/health</code> reports loaded models; otherwise it shows the error banner
+          with a retry button and the uvicorn command.
+        </p>
+
+        <h3>Checks used for this build</h3>
+        <ul class="clean">
+          <li><code>npx tsc --noEmit</code> — type checking.</li>
+          <li><code>npx eslint</code> — linting, zero warnings.</li>
+          <li><code>npm run build</code> — production build; the route is statically prerendered.</li>
+          <li>Headless Firefox audit — every tab, ledger rows, inspector, certificate, and zero computed glows/shadows/filters.</li>
+        </ul>
+
+        <div class="tags">
+          <span>npm run dev</span>
+          <span>npm run build</span>
+          <span>uvicorn</span>
+          <span>NEXT_PUBLIC_LIVE_API</span>
+        </div>
+      </article>
+
+      <!-- 10 ------------------------------------------------------------ -->
+      <article class="card" id="files">
+        <div class="card-top">
+          <div>
+            <div class="kicker">10 — File map</div>
+            <h2>Where every responsibility lives</h2>
+          </div>
+          <a class="ghost-btn" href="#overview">Overview <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <pre><code>erasure/
+├── frontend/
+│   ├── app/
+│   │   ├── layout.tsx          metadata, viewport, body shell
+│   │   ├── page.tsx            renders SecureCycleDashboard
+│   │   └── globals.css         Tailwind, dark palette, sliders, scrollbars
+│   ├── components/
+│   │   ├── securecycle-dashboard.tsx
+│   │   ├── device-inspector.tsx
+│   │   ├── charts.tsx
+│   │   └── ui.tsx
+│   ├── lib/
+│   │   ├── api.ts              types, sample/live switch, defaults
+│   │   ├── demo-data.ts        catalog, models, sample engine
+│   │   ├── format.ts           number/date/duration formatters
+│   │   └── cn.ts               class-name joiner
+│   ├── public/
+│   │   └── application-guide.html
+│   └── next.config.ts          Turbopack CSS, allowed dev origin
+├── server/
+│   └── app/
+│       ├── main.py             FastAPI routes + CORS
+│       ├── model_registry.py   model loading + batch inference
+│       ├── simulation.py       live fleet simulation
+│       ├── catalog.py          device/algorithm catalog
+│       └── schemas.py          Pydantic contracts
+└── SecureCycle-Models/         trained .pkl artifacts (live mode)</code></pre>
+
+        <p>
+          The frontend never imports the Python service directly. It only depends on the TypeScript contracts in
+          <code>lib/api.ts</code>, so the sample engine and the live API are interchangeable.
+        </p>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>SecureCycle AI · Application Guide · demo build</span>
+    <span>
+      <a href="./">Open the app</a>
+      &nbsp;·&nbsp;
+      <a href="#top">Back to top</a>
+    </span>
+  </footer>
+</body>
+</html>
